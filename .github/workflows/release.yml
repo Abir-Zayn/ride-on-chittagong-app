@@ -1,0 +1,21 @@
+name: Release the game
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join the pieces and check them
+        run: |
+          cd parts
+          cat RideOnChittagong-0.7.0.apk.part* > RideOnChittagong-0.7.0.apk
+          sha256sum -c sha256.txt
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.7.0 parts/RideOnChittagong-0.7.0.apk parts/sha256.txt --target main --title "Ride on Chittagong 0.7.0" --notes-file notes.md
